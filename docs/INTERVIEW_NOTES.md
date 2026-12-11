@@ -11,7 +11,14 @@ This document captures architectural decisions, trade-offs, and implementation d
 - **URL Normalization (`_normalize_db_url`)**: Converts `postgresql://` and `postgres://` to `postgresql+psycopg2://` so SQLAlchemy 2.1+ explicitly uses `psycopg2-binary` across local, Supabase, and CI environments.
 
 ## 2. Authentication & Security (Phase 2)
-*(To be documented in Phase 2)*
+- **Password Hashing (`PasswordService`)**: Uses `werkzeug.security.generate_password_hash` and `check_password_hash` (salted hash + constant-time verification). Isolated in `PasswordService` and injected into `AuthService` for single responsibility and easy unit testing.
+- **JWT Flow (`Flask-JWT-Extended`)**:
+  - `POST /api/auth/register` and `POST /api/auth/login` issue a signed JWT with `sub = str(user.id)` and `role` in additional claims.
+  - Missing, malformed, or expired tokens return a uniform `401` JSON envelope via `register_jwt_error_handlers`.
+- **Privilege Escalation Prevention**:
+  - `RegisterSchema` rejects unknown fields (including `role`), and `AuthService.register` hardcodes `UserRole.USER`.
+  - Admin accounts are created exclusively via `flask create-admin`.
+  - `@admin_required` verifies the JWT and enforces `claims["role"] == "admin"`, returning `403 FORBIDDEN` for normal users.
 
 ## 3. Domain Rules & Concurrency Control (Phases 3–6)
 *(To be documented in Phases 3–6)*
