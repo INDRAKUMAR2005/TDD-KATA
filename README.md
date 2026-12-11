@@ -90,6 +90,6 @@ npm run dev
 ---
 
 ## My AI Usage
-- **AI Tools Used:** Gemini in Antigravity IDE.
+- **AI Tools Used:** Gemini in Antigravity IDE and Claude.
 - **How I Used Them:** Planned each phase before coding, followed strict Red → Green → Refactor TDD for backend endpoints and concurrency tests, scaffolded the React + TypeScript + Tailwind UI and Vitest/MSW tests, and debugged Vercel deployment configuration. Full unedited session history (with credentials redacted) is stored in [prompts/antigravity_session.jsonl](prompts/antigravity_session.jsonl).
 - **Reflection:** Enforcing TDD before implementation kept every AI-generated change verifiable against real PostgreSQL constraints, and keeping functions small and typed made the codebase easy to review and explain.
