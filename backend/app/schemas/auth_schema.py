@@ -28,3 +28,22 @@ class LoginSchema(Schema):
         required=True,
         validate=validate.Length(min=1, max=MAX_PASSWORD_LENGTH),
     )
+
+
+class ProfileUpdateSchema(Schema):
+    """Validation schema for updating user profile details."""
+
+    name = fields.String(
+        required=True,
+        validate=validate.Length(min=MIN_NAME_LENGTH, max=MAX_NAME_LENGTH),
+    )
+    phone = fields.String(
+        required=False,
+        allow_none=True,
+        validate=validate.Length(max=32),
+    )
+    location = fields.String(
+        required=False,
+        allow_none=True,
+        validate=validate.Length(max=120),
+    )

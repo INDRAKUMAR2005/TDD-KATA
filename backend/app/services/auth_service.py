@@ -47,6 +47,27 @@ class AuthService:
             role=UserRole.ADMIN,
         )
 
+    def get_profile(self, user_id: int) -> User:
+        """Fetch the authenticated user's profile."""
+        user = self._users.get_by_id(user_id)
+        if user is None:
+            raise InvalidCredentialsError("User not found.")
+        return user
+
+    def update_profile(
+        self,
+        user_id: int,
+        name: str,
+        phone: str | None = None,
+        location: str | None = None,
+    ) -> User:
+        """Update the authenticated user's name, phone, and location."""
+        user = self.get_profile(user_id)
+        user.name = name.strip()
+        user.phone = phone.strip() if phone else None
+        user.location = location.strip() if location else None
+        return self._users.update(user)
+
     def _create_user(
         self, name: str, email: str, password: str, role: UserRole
     ) -> User:

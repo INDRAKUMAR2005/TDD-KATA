@@ -19,6 +19,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isAdmin: boolean;
   loginSuccess: (auth: AuthResponse) => void;
+  updateUser: (updated: User) => void;
   logout: () => void;
 }
 
@@ -54,6 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(auth.user);
   }, []);
 
+  const updateUser = useCallback((updated: User) => {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
+    setUser(updated);
+  }, []);
+
   useEffect(() => {
     setUnauthorizedHandler(logout);
     return () => setUnauthorizedHandler(null);
@@ -67,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: Boolean(token && user),
         isAdmin: user?.role === "admin",
         loginSuccess,
+        updateUser,
         logout,
       }}
     >

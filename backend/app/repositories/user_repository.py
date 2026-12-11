@@ -21,3 +21,8 @@ class UserRepository:
         db.session.add(user)
         db.session.commit()
         return user
+
+    def update(self, user: User) -> User:
+        """Commit changes to an existing user record."""
+        db.session.commit()
+        return user

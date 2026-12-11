@@ -61,6 +61,7 @@ npm run dev
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/auth/register` | Public | Register user (`role=user`) and return JWT |
 | `POST` | `/api/auth/login` | Public | Authenticate user and return JWT |
+| `GET` / `PUT` | `/api/auth/me` | JWT | View or update user profile (`name`, `phone`, `location`) |
 | `POST` | `/api/events` | Admin | Create event |
 | `GET` | `/api/events` | JWT | List upcoming events (paginated, sorted by date) |
 | `GET` | `/api/events/search` | JWT | Filter by name, venue, category, date range, price range |

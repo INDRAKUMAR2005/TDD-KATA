@@ -103,19 +103,19 @@ export function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="relative mb-8 overflow-hidden rounded-3xl border border-blue-900/20 bg-gradient-to-br from-brand-700 via-brand-600 to-blue-800 p-6 text-white shadow-card sm:p-10">
+      <section className="relative mb-8 overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-brand-midnight via-slate-900 to-sky-950 p-6 text-white shadow-card sm:p-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"
         />
         <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/20 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5" />
               Instant Seat Reservation · TicketBooking
             </span>
             {data ? (
-              <span className="text-xs font-medium text-blue-100">
+              <span className="text-xs font-medium text-sky-200/80">
                 {data.total} upcoming {data.total === 1 ? "event" : "events"}
               </span>
             ) : null}
@@ -123,7 +123,7 @@ export function DashboardPage() {
           <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             Discover unforgettable live events
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-blue-100 sm:text-base">
+          <p className="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
             Browse upcoming concerts, tech conferences, sports finals, and
             theatre performances.
           </p>

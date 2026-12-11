@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   Sun,
   Ticket,
+  User as UserIcon,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -49,6 +50,10 @@ export function Navbar() {
               <CalendarCheck className="h-4 w-4" />
               My Bookings
             </NavLink>
+            <NavLink to="/profile" className={navClass}>
+              <UserIcon className="h-4 w-4" />
+              Profile
+            </NavLink>
             {isAdmin ? (
               <NavLink to="/admin" className={navClass}>
                 <ShieldCheck className="h-4 w-4" />
@@ -88,6 +93,9 @@ export function Navbar() {
         </NavLink>
         <NavLink to="/bookings" className={navClass}>
           My Bookings
+        </NavLink>
+        <NavLink to="/profile" className={navClass}>
+          Profile
         </NavLink>
         {isAdmin ? (
           <NavLink to="/admin" className={navClass}>
