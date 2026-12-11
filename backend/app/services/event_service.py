@@ -47,14 +47,7 @@ class EventService:
         items, total = self._events.list_upcoming(
             now=self._clock(), page=safe_page, per_page=safe_per_page
         )
-        pages = math.ceil(total / safe_per_page) if total > 0 else 0
-        return {
-            "items": [event.to_dict() for event in items],
-            "page": safe_page,
-            "per_page": safe_per_page,
-            "total": total,
-            "pages": pages,
-        }
+        return self._paginate(items, total, safe_page, safe_per_page)
 
     def get_event(self, event_id: int) -> Event:
         """Fetch a single event by ID or raise EventNotFoundError."""
@@ -89,6 +82,11 @@ class EventService:
         page = filters.get("page", DEFAULT_PAGE)
         per_page = filters.get("per_page", DEFAULT_PER_PAGE)
         items, total = self._events.search_upcoming(now=self._clock(), filters=filters)
+        return self._paginate(items, total, page, per_page)
+
+    def _paginate(
+        self, items: list[Event], total: int, page: int, per_page: int
+    ) -> dict[str, Any]:
         pages = math.ceil(total / per_page) if total > 0 else 0
         return {
             "items": [event.to_dict() for event in items],
