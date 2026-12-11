@@ -2,6 +2,9 @@
 
 A full-stack Event Ticket Booking System built using strict **Test-Driven Development (Red → Green → Refactor)**, clean layered architecture (`routes → services → repositories`), PostgreSQL row-level locking (`SELECT ... FOR UPDATE`), and a modern React + TypeScript + Tailwind CSS frontend.
 
+- **Live Frontend:** https://tdd-kata-frontend.vercel.app
+- **Live Backend Health:** https://tdd-kata-backend.vercel.app/api/health
+
 ---
 
 ## Tech Stack
