@@ -54,6 +54,15 @@ const CATEGORY_META: Record<
 
 const LOW_SEAT_THRESHOLD = 10;
 
+function formatCountdown(startsAt: Date, now: Date): string {
+  const diffMs = startsAt.getTime() - now.getTime();
+  const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
+  if (diffHours <= 24) return "Within 24h";
+  const diffDays = Math.ceil(diffHours / 24);
+  if (diffDays === 1) return "Tomorrow";
+  return `In ${diffDays} days`;
+}
+
 export function EventCard({
   event,
   onBook,
@@ -83,22 +92,29 @@ export function EventCard({
         className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${meta.accent}`}
       />
       <div className="pt-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge tone={meta.tone}>
             <Icon className="h-3.5 w-3.5" />
             {meta.label}
           </Badge>
-          {hasStarted ? (
-            <Badge tone="slate">Started</Badge>
-          ) : isSoldOut ? (
-            <Badge tone="danger">Sold out</Badge>
-          ) : isLowSeats ? (
-            <Badge tone="amber">Only {event.seats_available} left!</Badge>
-          ) : (
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {event.seats_available} seats left
-            </span>
-          )}
+          <div className="flex items-center gap-1.5">
+            {!hasStarted ? (
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {formatCountdown(startsAt, now)}
+              </span>
+            ) : null}
+            {hasStarted ? (
+              <Badge tone="slate">Started</Badge>
+            ) : isSoldOut ? (
+              <Badge tone="danger">Sold out</Badge>
+            ) : isLowSeats ? (
+              <Badge tone="amber">Only {event.seats_available} left!</Badge>
+            ) : (
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {event.seats_available} seats
+              </span>
+            )}
+          </div>
         </div>
 
         <h3 className="mt-3 font-display text-lg font-bold text-slate-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-100">

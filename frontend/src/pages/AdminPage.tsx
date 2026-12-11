@@ -141,6 +141,10 @@ export function AdminPage() {
     },
   });
 
+  const events = data ?? [];
+  const totalSeats = events.reduce((sum, ev) => sum + ev.seats_available, 0);
+  const soldOutCount = events.filter((ev) => ev.seats_available === 0).length;
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6 flex items-center justify-between">
@@ -156,6 +160,33 @@ export function AdminPage() {
           <Plus className="h-4 w-4" />
           New Event
         </Button>
+      </div>
+
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card className="p-4">
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Upcoming Events
+          </span>
+          <p className="mt-1 font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+            {events.length}
+          </p>
+        </Card>
+        <Card className="p-4">
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Total Available Seats
+          </span>
+          <p className="mt-1 font-display text-2xl font-extrabold text-brand-600 dark:text-brand-100">
+            {totalSeats}
+          </p>
+        </Card>
+        <Card className="p-4">
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Sold Out Events
+          </span>
+          <p className="mt-1 font-display text-2xl font-extrabold text-status-danger">
+            {soldOutCount}
+          </p>
+        </Card>
       </div>
 
       <Card className="overflow-x-auto p-0">

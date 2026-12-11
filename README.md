@@ -1,4 +1,4 @@
-# StagePass — Event Ticket Booking System
+# TicketBooking — Event Ticket Booking System
 
 A full-stack Event Ticket Booking System built with **strict Test-Driven Development (Red → Green → Refactor)**, layered backend architecture (`routes → services → repositories`), PostgreSQL row-level locking (`SELECT ... FOR UPDATE`), and a modern React + TypeScript + Tailwind CSS frontend.
 

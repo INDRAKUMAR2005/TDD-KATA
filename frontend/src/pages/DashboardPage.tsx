@@ -92,20 +92,27 @@ export function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-violet p-6 text-white shadow-lg sm:p-10">
+      <section className="relative mb-8 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 p-6 text-white shadow-card sm:p-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand-600/20 blur-3xl"
         />
         <div className="relative">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5" />
-            Live Ticketing · Instant Confirmation
-          </span>
-          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-indigo-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              Instant Seat Reservation · TicketBooking
+            </span>
+            {data ? (
+              <span className="text-xs font-medium text-slate-400">
+                {data.total} upcoming {data.total === 1 ? "event" : "events"}
+              </span>
+            ) : null}
+          </div>
+          <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             Discover unforgettable live events
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-indigo-100 sm:text-base">
+          <p className="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
             Browse upcoming concerts, tech conferences, sports finals, and
             theatre performances.
           </p>

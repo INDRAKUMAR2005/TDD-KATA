@@ -37,7 +37,7 @@ export function Navbar() {
               <Ticket className="h-5 w-5" />
             </span>
             <span className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-              StagePass
+              TicketBooking
             </span>
           </Link>
 

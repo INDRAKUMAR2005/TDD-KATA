@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calendar, MapPin, Ticket } from "lucide-react";
+import { Calendar, MapPin, QrCode, Ticket } from "lucide-react";
 import { toast } from "sonner";
+import { TicketPassModal } from "../components/TicketPassModal";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -22,6 +23,7 @@ export function isBookingCancellable(
 
 export function MyBookingsPage() {
   const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
+  const [passTarget, setPassTarget] = useState<BookingItem | null>(null);
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -124,15 +126,27 @@ export function MyBookingsPage() {
                     </p>
                   </div>
 
-                  {cancellable ? (
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => setCancelTarget(booking)}
-                    >
-                      Cancel Booking
-                    </Button>
-                  ) : null}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {booking.status === "confirmed" ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setPassTarget(booking)}
+                      >
+                        <QrCode className="h-4 w-4" />
+                        View Pass
+                      </Button>
+                    ) : null}
+                    {cancellable ? (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setCancelTarget(booking)}
+                      >
+                        Cancel Booking
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
               </Card>
             );
@@ -174,6 +188,10 @@ export function MyBookingsPage() {
           </Button>
         </div>
       </Modal>
+      <TicketPassModal
+        booking={passTarget}
+        onClose={() => setPassTarget(null)}
+      />
     </main>
   );
 }

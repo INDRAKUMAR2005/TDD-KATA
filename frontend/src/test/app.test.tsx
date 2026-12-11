@@ -209,7 +209,7 @@ describe("Frontend core behavior", () => {
     renderWithProviders(<AppRoutes />, "/");
 
     expect(
-      await screen.findByRole("heading", { name: /sign in to stagepass/i })
+      await screen.findByRole("heading", { name: /sign in to ticketbooking/i })
     ).toBeInTheDocument();
   });
 });

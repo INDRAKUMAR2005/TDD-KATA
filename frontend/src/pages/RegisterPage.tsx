@@ -40,7 +40,7 @@ export function RegisterPage() {
         values
       );
       loginSuccess(data);
-      toast.success("Account created! Welcome to StagePass.");
+      toast.success("Account created! Welcome to TicketBooking.");
       navigate("/");
     } catch (error) {
       toast.error(extractApiErrorMessage(error, "Registration failed."));
