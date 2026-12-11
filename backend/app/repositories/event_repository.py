@@ -4,6 +4,7 @@ from typing import Any
 from sqlalchemy import func, select
 
 from app.extensions import db
+from app.models.booking import Booking, BookingStatus
 from app.models.event import Event
 from app.repositories.event_query_builder import (
     SORT_MAPPING,
@@ -17,6 +18,23 @@ class EventRepository:
     def get_by_id(self, event_id: int) -> Event | None:
         """Fetch an event by primary key."""
         return db.session.get(Event, event_id)
+
+    def get_by_id_for_update(self, event_id: int) -> Event | None:
+        """Fetch an event row with a PostgreSQL SELECT ... FOR UPDATE lock."""
+        stmt = select(Event).where(Event.id == event_id).with_for_update()
+        return db.session.scalar(stmt)
+
+    def has_confirmed_bookings(self, event_id: int) -> bool:
+        """Return True if the event has any confirmed bookings."""
+        stmt = (
+            select(Booking.id)
+            .where(
+                Booking.event_id == event_id,
+                Booking.status == BookingStatus.CONFIRMED.value,
+            )
+            .limit(1)
+        )
+        return db.session.scalar(stmt) is not None
 
     def get_by_code(self, code: str) -> Event | None:
         """Fetch an event by its unique event code."""

@@ -2,7 +2,11 @@ import math
 from typing import Any
 
 from app.clock import Clock, utc_now
-from app.errors import DuplicateEventCodeError, EventNotFoundError
+from app.errors import (
+    DuplicateEventCodeError,
+    EventHasBookingsError,
+    EventNotFoundError,
+)
 from app.models.event import Event
 from app.repositories.event_repository import EventRepository
 
@@ -73,9 +77,21 @@ class EventService:
         return self._events.update(event)
 
     def delete_event(self, event_id: int) -> None:
-        """Delete an event by ID."""
+        """Delete an event unless it has confirmed bookings."""
         event = self.get_event(event_id)
+        if self._events.has_confirmed_bookings(event_id):
+            raise EventHasBookingsError(
+                "Cannot delete an event with confirmed bookings."
+            )
         self._events.delete(event)
+
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        """Increase available seats for an event under a row lock."""
+        event = self._events.get_by_id_for_update(event_id)
+        if event is None:
+            raise EventNotFoundError("Event not found.")
+        event.seats_available += seats
+        return self._events.update(event)
 
     def search_events(self, filters: dict[str, Any]) -> dict[str, Any]:
         """Search upcoming events using optional filters and pagination."""

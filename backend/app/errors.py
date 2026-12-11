@@ -58,6 +58,48 @@ class EventNotFoundError(DomainError):
     status_code = 404
 
 
+class InsufficientSeatsError(DomainError):
+    """Raised when requested tickets exceed available seats."""
+
+    code = "INSUFFICIENT_SEATS"
+    status_code = 409
+
+
+class EventAlreadyStartedError(DomainError):
+    """Raised when booking or cancelling an event that already started."""
+
+    code = "EVENT_ALREADY_STARTED"
+    status_code = 400
+
+
+class EventHasBookingsError(DomainError):
+    """Raised when deleting an event that still has confirmed bookings."""
+
+    code = "EVENT_HAS_BOOKINGS"
+    status_code = 409
+
+
+class BookingNotFoundError(DomainError):
+    """Raised when a requested booking does not exist."""
+
+    code = "BOOKING_NOT_FOUND"
+    status_code = 404
+
+
+class BookingAlreadyCancelledError(DomainError):
+    """Raised when attempting to cancel an already cancelled booking."""
+
+    code = "BOOKING_ALREADY_CANCELLED"
+    status_code = 409
+
+
+class NotBookingOwnerError(DomainError):
+    """Raised when a user tries to modify another user's booking."""
+
+    code = "FORBIDDEN"
+    status_code = 403
+
+
 def _error_response(code: str, message: str, status_code: int) -> tuple[Response, int]:
     payload = {"error": {"code": code, "message": message}}
     return jsonify(payload), status_code
