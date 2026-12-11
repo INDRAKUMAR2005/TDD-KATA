@@ -17,8 +17,10 @@ def _configure_test_schema(schema_name: str) -> None:
     with db.engine.begin() as connection:
         connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema_name}"'))
 
-    @event.listens_for(db.engine, "connect")
-    def _set_search_path(dbapi_connection, _connection_record) -> None:
+    @event.listens_for(db.engine, "checkout")
+    def _set_search_path(
+        dbapi_connection, _connection_record, _connection_proxy
+    ) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute(f'SET search_path TO "{schema_name}"')
         cursor.close()
