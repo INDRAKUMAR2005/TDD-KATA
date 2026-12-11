@@ -1,0 +1,45 @@
+from flask import Flask, Response, jsonify
+from marshmallow import ValidationError
+from werkzeug.exceptions import HTTPException
+
+
+class DomainError(Exception):
+    """Base exception for all business-rule violations."""
+
+    code = "DOMAIN_ERROR"
+    status_code = 400
+
+    def __init__(
+        self,
+        message: str,
+        code: str | None = None,
+        status_code: int | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.message = message
+        if code is not None:
+            self.code = code
+        if status_code is not None:
+            self.status_code = status_code
+
+
+def _error_response(code: str, message: str, status_code: int) -> tuple[Response, int]:
+    payload = {"error": {"code": code, "message": message}}
+    return jsonify(payload), status_code
+
+
+def register_error_handlers(app: Flask) -> None:
+    """Register centralized JSON error handlers on the Flask app."""
+
+    @app.errorhandler(DomainError)
+    def handle_domain_error(error: DomainError) -> tuple[Response, int]:
+        return _error_response(error.code, error.message, error.status_code)
+
+    @app.errorhandler(ValidationError)
+    def handle_validation_error(error: ValidationError) -> tuple[Response, int]:
+        return _error_response("VALIDATION_ERROR", str(error.messages), 400)
+
+    @app.errorhandler(HTTPException)
+    def handle_http_error(error: HTTPException) -> tuple[Response, int]:
+        code = error.name.upper().replace(" ", "_")
+        return _error_response(code, error.description or error.name, error.code or 500)
