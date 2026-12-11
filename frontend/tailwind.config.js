@@ -10,12 +10,12 @@ export default {
       },
       colors: {
         brand: {
-          50: "#f0fdfa",
-          100: "#ccfbf1",
-          500: "#14b8a6",
-          600: "#0d9488",
-          700: "#0f766e",
-          accent: "#059669",
+          50: "#eff6ff",
+          100: "#dbeafe",
+          500: "#3b82f6",
+          600: "#1d4ed8",
+          700: "#1e40af",
+          accent: "#2563eb",
         },
         status: {
           success: "#10b981",
@@ -26,7 +26,7 @@ export default {
       boxShadow: {
         card: "0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -4px rgba(15, 23, 42, 0.06)",
         "card-hover":
-          "0 4px 12px rgba(13, 148, 136, 0.14), 0 16px 32px -8px rgba(15, 23, 42, 0.12)",
+          "0 4px 12px rgba(29, 78, 216, 0.14), 0 16px 32px -8px rgba(15, 23, 42, 0.12)",
       },
     },
   },

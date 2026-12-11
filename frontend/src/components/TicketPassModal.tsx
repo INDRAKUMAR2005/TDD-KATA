@@ -20,9 +20,9 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
   return (
     <Modal isOpen={Boolean(booking)} title="Digital Ticket Pass" onClose={onClose}>
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60">
-        <div className="bg-slate-900 px-5 py-4 text-white dark:bg-slate-950">
-          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-slate-400">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-teal-300">
+        <div className="bg-brand-700 px-5 py-4 text-white dark:bg-slate-950">
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-blue-100">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
               <Ticket className="h-3.5 w-3.5" />
               TicketBooking Pass
             </span>
