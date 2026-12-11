@@ -4,6 +4,7 @@ from flask import Blueprint, Flask, Response, jsonify
 
 from app import models  # noqa: F401
 from app.api.auth import auth_bp
+from app.api.events import events_bp
 from app.cli import register_cli_commands
 from app.config import CONFIG_BY_NAME
 from app.errors import register_error_handlers, register_jwt_error_handlers
@@ -36,5 +37,6 @@ def create_app(config_name: str | None = None) -> Flask:
     register_cli_commands(app)
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(events_bp)
 
     return app

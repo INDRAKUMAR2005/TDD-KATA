@@ -44,6 +44,20 @@ class ForbiddenError(DomainError):
     status_code = 403
 
 
+class DuplicateEventCodeError(DomainError):
+    """Raised when an event code already exists."""
+
+    code = "DUPLICATE_EVENT_CODE"
+    status_code = 409
+
+
+class EventNotFoundError(DomainError):
+    """Raised when a requested event does not exist."""
+
+    code = "EVENT_NOT_FOUND"
+    status_code = 404
+
+
 def _error_response(code: str, message: str, status_code: int) -> tuple[Response, int]:
     payload = {"error": {"code": code, "message": message}}
     return jsonify(payload), status_code
