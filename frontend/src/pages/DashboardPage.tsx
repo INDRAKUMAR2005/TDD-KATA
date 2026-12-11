@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   CalendarX2,
   Mic2,
@@ -53,10 +53,20 @@ export function DashboardPage() {
   const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [debouncedName, setDebouncedName] = useState("");
+  const [debouncedVenue, setDebouncedVenue] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedName(name);
+      setDebouncedVenue(venue);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [name, venue]);
 
   const queryParams = {
-    name: name || undefined,
-    venue: venue || undefined,
+    name: debouncedName || undefined,
+    venue: debouncedVenue || undefined,
     category: category || undefined,
     date_from: dateFrom || undefined,
     date_to: dateTo || undefined,
@@ -69,6 +79,7 @@ export function DashboardPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["events", queryParams],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data: res } = await apiClient.get<PaginatedEvents>(
         "/events/search",
@@ -99,7 +110,7 @@ export function DashboardPage() {
         />
         <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-indigo-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-teal-300">
               <Sparkles className="h-3.5 w-3.5" />
               Instant Seat Reservation · TicketBooking
             </span>

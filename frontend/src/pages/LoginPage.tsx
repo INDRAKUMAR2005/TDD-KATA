@@ -124,7 +124,7 @@ export function LoginPage() {
               variant="secondary"
               size="sm"
               onClick={() =>
-                fillDemoAccount("admin@stagepass.dev", "AdminPass123!")
+                fillDemoAccount("admin@ticketbooking.dev", "AdminPass123!")
               }
             >
               Demo Admin

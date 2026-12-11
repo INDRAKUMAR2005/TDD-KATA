@@ -48,11 +48,11 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-brand-50/40 to-slate-100 px-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <Card className="w-full max-w-md p-8">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 dark:bg-slate-950">
+      <Card className="w-full max-w-md border-slate-200/90 p-8 shadow-card">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-violet text-white shadow-md">
-            <Ticket className="h-6 w-6" />
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm dark:bg-brand-600">
+            <Ticket className="h-5 w-5" />
           </div>
           <h1 className="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
             Create your account

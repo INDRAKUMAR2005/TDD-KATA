@@ -25,7 +25,7 @@ class BaseConfig:
     """Shared Flask configuration defaults."""
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_size": 2, "max_overflow": 3}
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-only-insecure-key")
     CORS_ORIGINS = [
         origin.strip().rstrip("/")

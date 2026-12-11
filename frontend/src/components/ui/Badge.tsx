@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 type BadgeTone =
-  | "violet"
+  | "rose"
   | "blue"
   | "emerald"
   | "amber"
@@ -16,9 +16,8 @@ interface BadgeProps {
 }
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  violet:
-    "bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300",
-  blue: "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+  rose: "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300",
+  blue: "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300",
   emerald:
     "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
   amber:

@@ -189,7 +189,57 @@ export function AdminPage() {
         </Card>
       </div>
 
-      <Card className="overflow-x-auto p-0">
+      <div className="space-y-3 md:hidden">
+        {events.map((event) => (
+          <Card key={event.id} className="space-y-3 p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-mono text-xs text-slate-400">{event.code}</p>
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  {event.name}
+                </h2>
+              </div>
+              <Badge>{event.category}</Badge>
+            </div>
+            <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
+              <span>${event.ticket_price}</span>
+              <span>{event.seats_available} seats left</span>
+            </div>
+            <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setSeatsTarget(event);
+                  setSeatsToAdd(10);
+                }}
+              >
+                <PlusCircle className="h-4 w-4" />
+                Seats
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => openEdit(event)}
+              >
+                <Pencil className="h-4 w-4" />
+                Edit
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeleteTarget(event)}
+                className="text-status-danger"
+              >
+                <Trash2 className="h-4 w-4" />
+                Delete
+              </Button>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="hidden overflow-x-auto p-0 md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
             <tr>

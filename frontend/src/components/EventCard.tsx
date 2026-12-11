@@ -21,21 +21,21 @@ const CATEGORY_META: Record<
   EventCategory,
   {
     label: string;
-    tone: "violet" | "blue" | "emerald" | "amber";
+    tone: "rose" | "blue" | "emerald" | "amber";
     accent: string;
     icon: typeof Music;
   }
 > = {
   concert: {
     label: "Concert",
-    tone: "violet",
-    accent: "from-violet-500 to-pink-500",
+    tone: "rose",
+    accent: "from-rose-500 to-orange-400",
     icon: Music,
   },
   conference: {
     label: "Conference",
     tone: "blue",
-    accent: "from-blue-500 to-indigo-500",
+    accent: "from-sky-500 to-teal-500",
     icon: Mic2,
   },
   sports: {
@@ -47,7 +47,7 @@ const CATEGORY_META: Record<
   theatre: {
     label: "Theatre",
     tone: "amber",
-    accent: "from-amber-500 to-rose-500",
+    accent: "from-amber-500 to-orange-500",
     icon: Theater,
   },
 };
