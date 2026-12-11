@@ -35,6 +35,7 @@ def app() -> Generator[Flask, None, None]:
 
     with flask_app.app_context():
         _configure_test_schema(schema_name)
+        db.drop_all()
         db.create_all()
         yield flask_app
         db.session.remove()
@@ -48,15 +49,15 @@ def client(app: Flask) -> FlaskClient:
 
 
 @pytest.fixture(autouse=True)
-def db_session(app: Flask) -> Generator[None, None, None]:
-    """Isolate each test by rolling back all database changes afterward."""
-    connection = db.engine.connect()
-    transaction = connection.begin()
-    db.session.configure(bind=connection, join_transaction_mode="create_savepoint")
-
+def clean_database(app: Flask) -> Generator[None, None, None]:
+    """Isolate each test by truncating all tables afterward."""
     yield
 
     db.session.remove()
-    if transaction.is_active:
-        transaction.rollback()
-    connection.close()
+    table_names = [table.name for table in reversed(db.metadata.sorted_tables)]
+    if table_names:
+        joined = ", ".join(f'"{name}"' for name in table_names)
+        with db.engine.begin() as connection:
+            connection.execute(
+                text(f"TRUNCATE TABLE {joined} RESTART IDENTITY CASCADE")
+            )
