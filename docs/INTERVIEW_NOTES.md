@@ -21,7 +21,10 @@ This document captures architectural decisions, trade-offs, and implementation d
   - `@admin_required` verifies the JWT and enforces `claims["role"] == "admin"`, returning `403 FORBIDDEN` for normal users.
 
 ## 3. Domain Rules & Concurrency Control (Phases 3–6)
-*(To be documented in Phases 3–6)*
+- **Injectable Clock (`app/clock.py`)**: `EventService` accepts a `clock: Callable[[], datetime] = utc_now` parameter instead of calling `datetime.now()` inline, making "upcoming" and "past event" tests deterministic.
+- **Database Constraints & Indexes (`Event`)**: Enforces `UNIQUE(code)`, `CHECK(seats_available >= 0)`, `CHECK(ticket_price >= 0)` at the PostgreSQL level in addition to Marshmallow validation, with indexes on `starts_at`, `category`, and `venue`.
+- **Unique Event Code on Update**: `EventService.update_event` checks `existing.id != event.id` so an admin can edit an event's other fields while keeping its existing `code`, yet cannot collide with another event's `code` (`409 DUPLICATE_EVENT_CODE`).
+- **Boolean vs Integer Validation**: Python's `bool` is a subclass of `int`, so `EventSchema` explicitly rejects booleans on `seats_available` alongside `strict=True`.
 
 ## 4. TDD Story & Trade-offs
 *(Updated as each phase completes)*
