@@ -52,7 +52,7 @@ def db_session(app: Flask) -> Generator[None, None, None]:
     """Isolate each test by rolling back all database changes afterward."""
     connection = db.engine.connect()
     transaction = connection.begin()
-    db.session.configure(bind=connection)
+    db.session.configure(bind=connection, join_transaction_mode="create_savepoint")
 
     yield
 
