@@ -3,11 +3,12 @@ from flask_jwt_extended import jwt_required
 
 from app.api.auth import admin_required
 from app.repositories.event_repository import EventRepository
-from app.schemas.event_schema import EventSchema
+from app.schemas.event_schema import EventSchema, EventSearchSchema
 from app.services.event_service import DEFAULT_PAGE, DEFAULT_PER_PAGE, EventService
 
 events_bp = Blueprint("events", __name__, url_prefix="/api/events")
 _event_schema = EventSchema()
+_search_schema = EventSearchSchema()
 
 
 @events_bp.post("")
@@ -28,6 +29,15 @@ def list_upcoming_events() -> tuple[Response, int]:
     per_page = request.args.get("per_page", default=DEFAULT_PER_PAGE, type=int)
     service = EventService(EventRepository())
     return jsonify(service.list_upcoming(page=page, per_page=per_page)), 200
+
+
+@events_bp.get("/search")
+@jwt_required()
+def search_events() -> tuple[Response, int]:
+    """Search upcoming events by name, venue, category, date, or price."""
+    filters = _search_schema.load(request.args.to_dict())
+    service = EventService(EventRepository())
+    return jsonify(service.search_events(filters)), 200
 
 
 @events_bp.get("/<int:event_id>")

@@ -53,3 +53,25 @@ class EventSchema(Schema):
         else:
             data["starts_at"] = starts_at.astimezone(UTC)
         return data
+
+
+SORT_CHOICES = ("date_asc", "date_desc", "price_asc", "price_desc")
+
+
+class EventSearchSchema(Schema):
+    """Validation schema for event search query parameters."""
+
+    name = fields.String(required=False)
+    venue = fields.String(required=False)
+    category = fields.String(required=False, validate=validate.OneOf(VALID_CATEGORIES))
+    date_from = fields.Date(required=False)
+    date_to = fields.Date(required=False)
+    min_price = fields.Decimal(
+        required=False, places=2, validate=validate.Range(min=Decimal("0.00"))
+    )
+    max_price = fields.Decimal(
+        required=False, places=2, validate=validate.Range(min=Decimal("0.00"))
+    )
+    sort = fields.String(load_default="date_asc", validate=validate.OneOf(SORT_CHOICES))
+    page = fields.Integer(load_default=1, validate=validate.Range(min=1))
+    per_page = fields.Integer(load_default=12, validate=validate.Range(min=1, max=50))

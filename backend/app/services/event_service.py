@@ -83,3 +83,17 @@ class EventService:
         """Delete an event by ID."""
         event = self.get_event(event_id)
         self._events.delete(event)
+
+    def search_events(self, filters: dict[str, Any]) -> dict[str, Any]:
+        """Search upcoming events using optional filters and pagination."""
+        page = filters.get("page", DEFAULT_PAGE)
+        per_page = filters.get("per_page", DEFAULT_PER_PAGE)
+        items, total = self._events.search_upcoming(now=self._clock(), filters=filters)
+        pages = math.ceil(total / per_page) if total > 0 else 0
+        return {
+            "items": [event.to_dict() for event in items],
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "pages": pages,
+        }
