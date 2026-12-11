@@ -18,3 +18,13 @@ class RegisterSchema(Schema):
         required=True,
         validate=validate.Length(min=MIN_PASSWORD_LENGTH, max=MAX_PASSWORD_LENGTH),
     )
+
+
+class LoginSchema(Schema):
+    """Validation schema for user login requests."""
+
+    email = fields.Email(required=True)
+    password = fields.String(
+        required=True,
+        validate=validate.Length(min=1, max=MAX_PASSWORD_LENGTH),
+    )

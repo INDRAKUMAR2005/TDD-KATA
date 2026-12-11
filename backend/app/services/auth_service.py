@@ -1,7 +1,7 @@
 from flask_jwt_extended import create_access_token
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.errors import DuplicateEmailError
+from app.errors import DuplicateEmailError, InvalidCredentialsError
 from app.models.user import User, UserRole
 from app.repositories.user_repository import UserRepository
 
@@ -30,3 +30,16 @@ class AuthService:
             additional_claims={"role": created_user.role},
         )
         return created_user, token
+
+    def login(self, email: str, password: str) -> tuple[User, str]:
+        """Authenticate a user by email and password and return a JWT."""
+        normalized_email = email.strip().lower()
+        user = self._users.get_by_email(normalized_email)
+        if user is None or not check_password_hash(user.password_hash, password):
+            raise InvalidCredentialsError("Invalid email or password.")
+
+        token = create_access_token(
+            identity=str(user.id),
+            additional_claims={"role": user.role},
+        )
+        return user, token
