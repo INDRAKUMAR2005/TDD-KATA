@@ -82,12 +82,10 @@ npm run dev
 ---
 
 ## Screenshots
-*(Save screenshots in `docs/screenshots/` and link them here:)*
-- `docs/screenshots/01-login.png` — Login page
-- `docs/screenshots/02-dashboard.png` — Events dashboard & filters
-- `docs/screenshots/03-booking-modal.png` — Booking modal with stepper
-- `docs/screenshots/04-my-bookings.png` — My Bookings & cancellation
-- `docs/screenshots/05-admin.png` — Admin event management
+- **Register:** ![Register](docs/screenshots/01-register.png)
+- **Login (with Demo Quick-Fill):** ![Login](docs/screenshots/02-login.png)
+- **Events Dashboard & Filters:** ![Dashboard](docs/screenshots/03-dashboard.jpg)
+- **Admin Event Management:** ![Admin](docs/screenshots/04-admin.jpg)
 
 ---
 
