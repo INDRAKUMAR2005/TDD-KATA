@@ -11,7 +11,7 @@ A full-stack Event Ticket Booking System built with **strict Test-Driven Develop
 ## Tech Stack
 
 - **Backend (`/backend`):** Python 3.11+, Flask 3, SQLAlchemy 2.x, PostgreSQL, Flask-Migrate (Alembic), Flask-JWT-Extended, Marshmallow, pytest (`pytest-cov`, `pytest-flask`), ruff, black
-- **Frontend (`/frontend`):** React 18, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query, React Hook Form + Zod, Axios, lucide-react, sonner, Vitest + React Testing Library + MSW
+- **Frontend (`/frontend`):** React 18, Vite Tailwind CSS, React Router, Vitest + React Testing Library + MSW
 
 ---
 
