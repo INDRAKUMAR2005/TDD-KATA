@@ -2,9 +2,12 @@ from decimal import Decimal
 
 from app.clock import Clock, utc_now
 from app.errors import (
+    BookingAlreadyCancelledError,
+    BookingNotFoundError,
     EventAlreadyStartedError,
     EventNotFoundError,
     InsufficientSeatsError,
+    NotBookingOwnerError,
 )
 from app.extensions import db
 from app.models.booking import Booking, BookingStatus
@@ -46,6 +49,39 @@ class BookingService:
                 status=BookingStatus.CONFIRMED.value,
             )
             return self._bookings.create(booking)
+        except Exception:
+            db.session.rollback()
+            raise
+
+    def list_my_bookings(self, user_id: int) -> list[Booking]:
+        """List all bookings belonging to the given user."""
+        return self._bookings.list_by_user(user_id)
+
+    def cancel_booking(self, user_id: int, booking_id: int) -> Booking:
+        """Cancel an owned booking before event start and restore seats atomically."""
+        try:
+            booking = self._bookings.get_by_id(booking_id)
+            if booking is None:
+                raise BookingNotFoundError("Booking not found.")
+            if booking.user_id != user_id:
+                raise NotBookingOwnerError("You can only cancel your own bookings.")
+            if booking.status == BookingStatus.CANCELLED.value:
+                raise BookingAlreadyCancelledError("Booking is already cancelled.")
+
+            event = self._events.get_by_id_for_update(booking.event_id)
+            if event is None:
+                raise EventNotFoundError("Event not found.")
+            now = self._clock()
+            if event.starts_at <= now:
+                raise EventAlreadyStartedError(
+                    "Cannot cancel a booking after the event has started."
+                )
+
+            booking.status = BookingStatus.CANCELLED.value
+            booking.cancelled_at = now
+            event.seats_available += booking.tickets
+            self._bookings.commit()
+            return booking
         except Exception:
             db.session.rollback()
             raise

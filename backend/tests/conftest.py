@@ -54,9 +54,11 @@ def clean_database(app: Flask) -> Generator[None, None, None]:
     yield
 
     db.session.remove()
+    schema_name = app.config.get("TEST_DB_SCHEMA", "")
+    prefix = f'"{schema_name}".' if schema_name else ""
     table_names = [table.name for table in reversed(db.metadata.sorted_tables)]
     if table_names:
-        joined = ", ".join(f'"{name}"' for name in table_names)
+        joined = ", ".join(f'{prefix}"{name}"' for name in table_names)
         with db.engine.begin() as connection:
             connection.execute(
                 text(f"TRUNCATE TABLE {joined} RESTART IDENTITY CASCADE")
