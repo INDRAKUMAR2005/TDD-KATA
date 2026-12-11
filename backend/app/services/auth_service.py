@@ -43,3 +43,17 @@ class AuthService:
             additional_claims={"role": user.role},
         )
         return user, token
+
+    def create_admin(self, name: str, email: str, password: str) -> User:
+        """Create an admin user account if the email is not already taken."""
+        normalized_email = email.strip().lower()
+        if self._users.get_by_email(normalized_email) is not None:
+            raise DuplicateEmailError("An account with this email already exists.")
+
+        admin = User(
+            name=name.strip(),
+            email=normalized_email,
+            password_hash=generate_password_hash(password),
+            role=UserRole.ADMIN.value,
+        )
+        return self._users.create(admin)

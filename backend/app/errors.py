@@ -64,3 +64,19 @@ def register_error_handlers(app: Flask) -> None:
     def handle_http_error(error: HTTPException) -> tuple[Response, int]:
         code = error.name.upper().replace(" ", "_")
         return _error_response(code, error.description or error.name, error.code or 500)
+
+
+def register_jwt_error_handlers(jwt: object) -> None:
+    """Register consistent JSON error responses for JWT failures."""
+
+    @jwt.unauthorized_loader  # type: ignore[attr-defined]
+    def handle_missing_token(reason: str) -> tuple[Response, int]:
+        return _error_response("UNAUTHORIZED", reason, 401)
+
+    @jwt.invalid_token_loader  # type: ignore[attr-defined]
+    def handle_invalid_token(reason: str) -> tuple[Response, int]:
+        return _error_response("INVALID_TOKEN", reason, 401)
+
+    @jwt.expired_token_loader  # type: ignore[attr-defined]
+    def handle_expired_token(_header: dict, _payload: dict) -> tuple[Response, int]:
+        return _error_response("TOKEN_EXPIRED", "Token has expired.", 401)
