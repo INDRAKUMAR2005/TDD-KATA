@@ -101,11 +101,13 @@ describe("Frontend core behavior", () => {
     });
     const soldOut = makeEvent({
       id: 2,
+      name: "Sold Out Show",
       seats_available: 0,
       starts_at: "2026-06-05T12:00:00Z",
     });
     const started = makeEvent({
       id: 3,
+      name: "Past Show",
       seats_available: 10,
       starts_at: "2026-06-01T10:00:00Z",
     });
@@ -122,8 +124,12 @@ describe("Frontend core behavior", () => {
     expect(
       screen.getByRole("button", { name: /book synthwave live/i })
     ).toBeEnabled();
-    expect(screen.getAllByText("Sold out").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Started").length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("button", { name: /book sold out show/i })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /book past show/i })
+    ).toBeDisabled();
   });
 
   it("enforces stepper limits and updates live total in BookingModal", async () => {
