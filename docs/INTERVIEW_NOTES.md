@@ -25,6 +25,10 @@ This document captures architectural decisions, trade-offs, and implementation d
 - **Database Constraints & Indexes (`Event`)**: Enforces `UNIQUE(code)`, `CHECK(seats_available >= 0)`, `CHECK(ticket_price >= 0)` at the PostgreSQL level in addition to Marshmallow validation, with indexes on `starts_at`, `category`, and `venue`.
 - **Unique Event Code on Update**: `EventService.update_event` checks `existing.id != event.id` so an admin can edit an event's other fields while keeping its existing `code`, yet cannot collide with another event's `code` (`409 DUPLICATE_EVENT_CODE`).
 - **Boolean vs Integer Validation**: Python's `bool` is a subclass of `int`, so `EventSchema` explicitly rejects booleans on `seats_available` alongside `strict=True`.
+- **Preventing Overselling (`SELECT ... FOR UPDATE`)**: `BookingService.book_tickets` and `cancel_booking` acquire a row-level exclusive lock on the `events` row (`with_for_update()`) inside a single database transaction. Concurrent requests serialize on that row lock so `seats_available` is always read and decremented atomically, preventing overselling.
+- **Price Snapshotting**: `Booking.total_price` is computed and stored as `event.ticket_price * tickets` at booking time, so future admin price updates never alter historical receipts.
+- **Safe Event Deletion**: `EventService.delete_event` checks for confirmed bookings and raises `409 EVENT_HAS_BOOKINGS` rather than cascading deletes and destroying user booking history.
 
 ## 4. TDD Story & Trade-offs
-*(Updated as each phase completes)*
+- **Strict Red -> Green -> Refactor**: Every feature began with failing integration/unit tests committed as `test:`, followed by minimal `feat:` code and targeted `refactor:` extractions (`PasswordService`, `event_query_builder.py`).
+- **Trade-offs**: Used offset pagination (`page`/`per_page`) for simplicity over cursor pagination; used synchronous Flask + `SELECT ... FOR UPDATE` instead of an async queue, which is simpler to reason about and sufficient for moderate concurrency.
