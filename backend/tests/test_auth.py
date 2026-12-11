@@ -57,3 +57,64 @@ def test_register_validates_required_fields(client: FlaskClient) -> None:
 
     assert response.status_code == 400
     assert response.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_login_returns_jwt_and_user_for_valid_credentials(
+    client: FlaskClient,
+) -> None:
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Bob Tester",
+            "email": "bob@example.com",
+            "password": "strongpassword123",
+        },
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "bob@example.com", "password": "strongpassword123"},
+    )
+    body = response.get_json()
+
+    assert response.status_code == 200
+    assert isinstance(body["access_token"], str)
+    assert body["user"]["email"] == "bob@example.com"
+    assert body["user"]["role"] == "user"
+    assert "password_hash" not in body["user"]
+
+
+def test_login_rejects_wrong_password(client: FlaskClient) -> None:
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Bob Tester",
+            "email": "bob@example.com",
+            "password": "strongpassword123",
+        },
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "bob@example.com", "password": "wrongpassword"},
+    )
+
+    assert response.status_code == 401
+    assert response.get_json()["error"]["code"] == "INVALID_CREDENTIALS"
+
+
+def test_login_rejects_unknown_email(client: FlaskClient) -> None:
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "strongpassword123"},
+    )
+
+    assert response.status_code == 401
+    assert response.get_json()["error"]["code"] == "INVALID_CREDENTIALS"
+
+
+def test_login_validates_required_fields(client: FlaskClient) -> None:
+    response = client.post("/api/auth/login", json={"email": "bad"})
+
+    assert response.status_code == 400
+    assert response.get_json()["error"]["code"] == "VALIDATION_ERROR"
