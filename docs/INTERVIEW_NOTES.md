@@ -1,34 +1,63 @@
-# Interview Notes — Event Ticket Booking System
+# Interview Notes — TicketBooking (Event Ticket Booking System)
 
-This document captures architectural decisions, trade-offs, and implementation details so every line of the system can be explained clearly in a technical interview.
+A concise walkthrough of every layer, file, design decision, and trade-off so you can explain any part of the codebase clearly in a technical interview.
 
-## 1. Architecture Overview (Phase 1)
-- **Layered Backend**: `routes (thin controllers) -> services (business rules) -> repositories (DB access)`.
-- **Application Factory (`create_app`)**: Delays extension initialization (`db`, `migrate`, `jwt`, `cors`) until app creation so `DevConfig`, `TestConfig`, and `ProdConfig` can be swapped cleanly without global state side effects.
-- **Central Error Handling (`app/errors.py`)**: All `DomainError` subclasses, Marshmallow `ValidationError`s, and `HTTPException`s serialize to a uniform `{"error": {"code": "...", "message": "..."}}` JSON envelope.
-- **Real PostgreSQL in Tests**: Tests run against a real PostgreSQL instance (`event_booking_test` locally/CI, or an isolated `TEST_DB_SCHEMA=test` schema when sharing a managed Postgres instance like Supabase) rather than SQLite, ensuring `CHECK`, `UNIQUE`, timezone-aware `TIMESTAMP`, and `SELECT ... FOR UPDATE` row locking behave identically to production.
-- **Per-Test Isolation (`conftest.py`)**: Each test runs inside an outer SQLAlchemy connection transaction that rolls back after the test, keeping tests fast and independent.
-- **URL Normalization (`_normalize_db_url`)**: Converts `postgresql://` and `postgres://` to `postgresql+psycopg2://` so SQLAlchemy 2.1+ explicitly uses `psycopg2-binary` across local, Supabase, and CI environments.
+---
 
-## 2. Authentication & Security (Phase 2)
-- **Password Hashing (`PasswordService`)**: Uses `werkzeug.security.generate_password_hash` and `check_password_hash` (salted hash + constant-time verification). Isolated in `PasswordService` and injected into `AuthService` for single responsibility and easy unit testing.
-- **JWT Flow (`Flask-JWT-Extended`)**:
-  - `POST /api/auth/register` and `POST /api/auth/login` issue a signed JWT with `sub = str(user.id)` and `role` in additional claims.
-  - Missing, malformed, or expired tokens return a uniform `401` JSON envelope via `register_jwt_error_handlers`.
-- **Privilege Escalation Prevention**:
-  - `RegisterSchema` rejects unknown fields (including `role`), and `AuthService.register` hardcodes `UserRole.USER`.
-  - Admin accounts are created exclusively via `flask create-admin`.
-  - `@admin_required` verifies the JWT and enforces `claims["role"] == "admin"`, returning `403 FORBIDDEN` for normal users.
+## 1. Repository Map (Clean & Modular)
 
-## 3. Domain Rules & Concurrency Control (Phases 3–6)
-- **Injectable Clock (`app/clock.py`)**: `EventService` accepts a `clock: Callable[[], datetime] = utc_now` parameter instead of calling `datetime.now()` inline, making "upcoming" and "past event" tests deterministic.
-- **Database Constraints & Indexes (`Event`)**: Enforces `UNIQUE(code)`, `CHECK(seats_available >= 0)`, `CHECK(ticket_price >= 0)` at the PostgreSQL level in addition to Marshmallow validation, with indexes on `starts_at`, `category`, and `venue`.
-- **Unique Event Code on Update**: `EventService.update_event` checks `existing.id != event.id` so an admin can edit an event's other fields while keeping its existing `code`, yet cannot collide with another event's `code` (`409 DUPLICATE_EVENT_CODE`).
-- **Boolean vs Integer Validation**: Python's `bool` is a subclass of `int`, so `EventSchema` explicitly rejects booleans on `seats_available` alongside `strict=True`.
-- **Preventing Overselling (`SELECT ... FOR UPDATE`)**: `BookingService.book_tickets` and `cancel_booking` acquire a row-level exclusive lock on the `events` row (`with_for_update()`) inside a single database transaction. Concurrent requests serialize on that row lock so `seats_available` is always read and decremented atomically, preventing overselling.
-- **Price Snapshotting**: `Booking.total_price` is computed and stored as `event.ticket_price * tickets` at booking time, so future admin price updates never alter historical receipts.
-- **Safe Event Deletion**: `EventService.delete_event` checks for confirmed bookings and raises `409 EVENT_HAS_BOOKINGS` rather than cascading deletes and destroying user booking history.
+### Backend (`backend/app/`) — Layered Architecture (`Routes → Services → Repositories`)
+- `app/__init__.py` — Application Factory (`create_app`) that loads `DevConfig`/`TestConfig`/`ProdConfig`, initializes extensions, registers central error/JWT handlers, CLI commands, and blueprints.
+- `app/config.py` — Environment configs, `_normalize_db_url()` (rewrites `postgresql://` → `postgresql+psycopg2://`), and `CORS_ORIGINS` normalization (strips trailing slashes).
+- `app/extensions.py` — Deferred SQLAlchemy, Migrate, JWTManager, and CORS instances.
+- `app/errors.py` — Domain exceptions (`DuplicateEmailError`, `DuplicateEventCodeError`, `InsufficientSeatsError`, `EventAlreadyStartedError`, `EventHasBookingsError`, `BookingAlreadyCancelledError`, `NotBookingOwnerError`, etc.) and one central handler returning `{"error": {"code": "...", "message": "..."}}`.
+- `app/clock.py` — Injectable `Clock` (`utc_now`) so "upcoming" and "past event" tests are deterministic.
+- `app/cli.py` — `flask create-admin` (only way to create admins) and `flask seed-events` (idempotent sample data).
+- `app/models/` — SQLAlchemy 2.x models with `StrEnum`s and PostgreSQL `UNIQUE` / `CHECK` constraints (`user.py`, `event.py`, `booking.py`).
+- `app/schemas/` — Marshmallow request & query validation (`auth_schema.py`, `event_schema.py`, `booking_schema.py`), rejecting floats/booleans for ticket/seat counts and rejecting client-supplied `role`.
+- `app/repositories/` — Pure SQLAlchemy data access (`user_repository.py`, `event_repository.py`, `event_query_builder.py`, `booking_repository.py`).
+- `app/services/` — Pure business rules (`auth_service.py`, `password_service.py`, `event_service.py`, `booking_service.py`) accepting repositories via constructor injection (Dependency Inversion).
+- `app/api/` — Thin Flask Blueprints (`auth.py`, `events.py`, `bookings.py`) + `@admin_required` decorator.
 
-## 4. TDD Story & Trade-offs
-- **Strict Red -> Green -> Refactor**: Every feature began with failing integration/unit tests committed as `test:`, followed by minimal `feat:` code and targeted `refactor:` extractions (`PasswordService`, `event_query_builder.py`).
-- **Trade-offs**: Used offset pagination (`page`/`per_page`) for simplicity over cursor pagination; used synchronous Flask + `SELECT ... FOR UPDATE` instead of an async queue, which is simpler to reason about and sufficient for moderate concurrency.
+### Frontend (`frontend/src/`) — Feature-Organized React + TypeScript
+- `types/api.ts` — Strict TypeScript interfaces matching backend JSON contracts (zero `any`).
+- `lib/apiClient.ts` — Axios instance (`VITE_API_URL`) that attaches Bearer JWTs and triggers auto-logout on `401`.
+- `context/` — `AuthContext.tsx` (persisted session + `isAdmin`) and `ThemeContext.tsx` (persisted dark mode).
+- `components/ui/` — Reusable design-system primitives (`Button`, `Input`, `Select`, `Badge`, `Card`, `Modal`, `Skeleton`, `EmptyState`, `Stepper`, `Pagination`).
+- `components/` — `Navbar`, `Footer`, `EventCard` (category accents, countdowns, sold-out/started guards), `BookingModal` (stepper + live total), `TicketPassModal` (printable pass + SVG barcode), `ProtectedRoute`, `ErrorBoundary`.
+- `pages/` — Route-lazy-loaded pages (`LoginPage`, `RegisterPage`, `DashboardPage`, `MyBookingsPage`, `AdminPage`).
+
+---
+
+## 2. Core Technical Talking Points
+
+1. **How `SELECT ... FOR UPDATE` Prevents Overselling**
+   - In `BookingService.book_tickets` and `cancel_booking`, `EventRepository.get_by_id_for_update()` executes `SELECT ... FROM events WHERE id = :id FOR UPDATE`.
+   - PostgreSQL acquires an exclusive row lock until the transaction commits or rolls back. Concurrent requests serialize on that row, so two users cannot read the same `seats_available` and oversell.
+   - Proven by `test_concurrent_bookings_never_oversell` using `ThreadPoolExecutor(max_workers=2)` against real PostgreSQL.
+
+2. **Why Booking Price Is Snapshotted**
+   - `Booking.total_price` is stored at booking time (`event.ticket_price * tickets`). If an admin later updates `event.ticket_price`, historical bookings remain accurate.
+
+3. **Why Time Is Injectable (`Clock`)**
+   - Passing `clock: Callable[[], datetime] = utc_now` into `EventService` and `BookingService` lets unit tests freeze time without monkeypatching `datetime.now`.
+
+4. **Authentication & Role Security**
+   - `PasswordService` isolates Werkzeug salted hashing (`generate_password_hash` / `check_password_hash`).
+   - `RegisterSchema` rejects unknown fields (including `role`), and `AuthService.register` hardcodes `UserRole.USER`. Admins are created only via `flask create-admin`.
+   - `@admin_required` checks the `role` claim in the verified JWT (`401` if missing/invalid/expired, `403` if not admin).
+
+5. **Why Real PostgreSQL in Tests (No SQLite)**
+   - SQLite ignores `SELECT ... FOR UPDATE`, relaxes `CHECK` constraints/types, and handles timezones differently. Running `pytest` against a real PostgreSQL `test` schema with `TRUNCATE ... RESTART IDENTITY CASCADE` between tests catches real database issues—including multi-threaded locking.
+
+6. **Safe Event Deletion**
+   - `EventService.delete_event` blocks deleting events that have confirmed bookings (`409 EVENT_HAS_BOOKINGS`) instead of cascading deletes and erasing user ticket history.
+
+---
+
+## 3. TDD Story & Trade-offs
+- **Red → Green → Refactor:** Every backend feature started with failing `pytest` tests (`test:`), followed by minimal implementation (`feat:`), and targeted refactoring (`refactor: PasswordService`, `event_query_builder.py`).
+- **Trade-offs:**
+  - *Offset pagination* (`page`/`per_page`) over cursor pagination: simpler for numbered UI pages; acceptable for moderate event counts.
+  - *Synchronous Flask + row locking* over an async queue: simpler, ACID-guaranteed, and easy to reason about.
+  - *Route-level `React.lazy` + 300ms search debounce + `keepPreviousData`*: keeps initial bundle small and avoids redundant API calls while typing.
