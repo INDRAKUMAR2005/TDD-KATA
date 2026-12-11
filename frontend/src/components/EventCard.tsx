@@ -22,13 +22,34 @@ const CATEGORY_META: Record<
   {
     label: string;
     tone: "violet" | "blue" | "emerald" | "amber";
+    accent: string;
     icon: typeof Music;
   }
 > = {
-  concert: { label: "Concert", tone: "violet", icon: Music },
-  conference: { label: "Conference", tone: "blue", icon: Mic2 },
-  sports: { label: "Sports", tone: "emerald", icon: Trophy },
-  theatre: { label: "Theatre", tone: "amber", icon: Theater },
+  concert: {
+    label: "Concert",
+    tone: "violet",
+    accent: "from-violet-500 to-pink-500",
+    icon: Music,
+  },
+  conference: {
+    label: "Conference",
+    tone: "blue",
+    accent: "from-blue-500 to-indigo-500",
+    icon: Mic2,
+  },
+  sports: {
+    label: "Sports",
+    tone: "emerald",
+    accent: "from-emerald-500 to-teal-500",
+    icon: Trophy,
+  },
+  theatre: {
+    label: "Theatre",
+    tone: "amber",
+    accent: "from-amber-500 to-rose-500",
+    icon: Theater,
+  },
 };
 
 const LOW_SEAT_THRESHOLD = 10;
@@ -56,8 +77,12 @@ export function EventCard({
   const seatFillPercent = Math.min(100, Math.max(4, event.seats_available));
 
   return (
-    <Card className="group flex flex-col justify-between hover:-translate-y-1 hover:shadow-card-hover">
-      <div>
+    <Card className="group relative flex flex-col justify-between overflow-hidden hover:-translate-y-1 hover:shadow-card-hover">
+      <div
+        aria-hidden="true"
+        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${meta.accent}`}
+      />
+      <div className="pt-1">
         <div className="flex items-center justify-between gap-2">
           <Badge tone={meta.tone}>
             <Icon className="h-3.5 w-3.5" />

@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarX2, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  CalendarX2,
+  Mic2,
+  Music,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Theater,
+  Trophy,
+  X,
+} from "lucide-react";
 import { BookingModal } from "../components/BookingModal";
 import { EventCard } from "../components/EventCard";
 import { Button } from "../components/ui/Button";
@@ -12,12 +22,16 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { apiClient } from "../lib/apiClient";
 import type { EventCategory, EventItem, PaginatedEvents } from "../types/api";
 
-const CATEGORIES: Array<{ value: "" | EventCategory; label: string }> = [
-  { value: "", label: "All" },
-  { value: "concert", label: "Concert" },
-  { value: "conference", label: "Conference" },
-  { value: "sports", label: "Sports" },
-  { value: "theatre", label: "Theatre" },
+const CATEGORIES: Array<{
+  value: "" | EventCategory;
+  label: string;
+  icon: typeof Sparkles;
+}> = [
+  { value: "", label: "All", icon: Sparkles },
+  { value: "concert", label: "Concert", icon: Music },
+  { value: "conference", label: "Conference", icon: Mic2 },
+  { value: "sports", label: "Sports", icon: Trophy },
+  { value: "theatre", label: "Theatre", icon: Theater },
 ];
 
 const SORT_OPTIONS = [
@@ -78,60 +92,74 @@ export function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="mb-8 rounded-3xl bg-gradient-to-r from-brand-600 to-brand-violet p-6 text-white shadow-lg sm:p-10">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Discover unforgettable live events
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-indigo-100 sm:text-base">
-          Browse upcoming concerts, tech conferences, sports finals, and theatre
-          performances.
-        </p>
+      <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-violet p-6 text-white shadow-lg sm:p-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl"
+        />
+        <div className="relative">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+            <Sparkles className="h-3.5 w-3.5" />
+            Live Ticketing · Instant Confirmation
+          </span>
+          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Discover unforgettable live events
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-indigo-100 sm:text-base">
+            Browse upcoming concerts, tech conferences, sports finals, and
+            theatre performances.
+          </p>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
-            <input
-              type="search"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search events by name..."
-              aria-label="Search events by name"
-              className="w-full rounded-xl border-0 bg-white py-2.5 pl-11 pr-4 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/60"
-            />
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
+              <input
+                type="search"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search events by name..."
+                aria-label="Search events by name"
+                className="w-full rounded-xl border-0 bg-white py-2.5 pl-11 pr-4 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/60"
+              />
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => setShowFilters((prev) => !prev)}
+              className="shrink-0"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filters
+            </Button>
           </div>
-          <Button
-            variant="secondary"
-            onClick={() => setShowFilters((prev) => !prev)}
-            className="shrink-0"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-            Filters
-          </Button>
         </div>
       </section>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Category filter">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.label}
-              type="button"
-              onClick={() => {
-                setCategory(cat.value);
-                setPage(1);
-              }}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                category === cat.value
-                  ? "bg-brand-600 text-white shadow-sm"
-                  : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
+          {CATEGORIES.map((cat) => {
+            const CatIcon = cat.icon;
+            return (
+              <button
+                key={cat.label}
+                type="button"
+                onClick={() => {
+                  setCategory(cat.value);
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                  category === cat.value
+                    ? "bg-brand-600 text-white shadow-sm"
+                    : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                }`}
+              >
+                <CatIcon className="h-3.5 w-3.5" />
+                {cat.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="w-48">
