@@ -141,12 +141,20 @@ Test reports are stored under `docs/test-report/`, and interview/architecture no
 ---
 
 ## Screenshots
-*(Add your captured screenshots to `docs/screenshots/` and link them here before final submission.)*
+*(Capture and save screenshots to `docs/screenshots/` — e.g. `01-login.png`, `02-dashboard.png`, `03-booking-modal.png`, `04-my-bookings.png`, `05-admin.png` — and link them here:)*
+- `docs/screenshots/01-login.png` — Login & validation
+- `docs/screenshots/02-dashboard.png` — Upcoming events dashboard with search & category filters
+- `docs/screenshots/03-booking-modal.png` — Booking modal with ticket stepper and live total
+- `docs/screenshots/04-my-bookings.png` — My Bookings & cancellation dialog
+- `docs/screenshots/05-admin.png` — Admin event management table
 
 ---
 
 ## My AI Usage
-*(Complete this section in your own words before submitting:)*
-- **AI Tools Used:** *(e.g., Gemini in Antigravity IDE)*
-- **How I Used Them:** *(e.g., planning phases, generating Red-Green-Refactor test suites, scaffolding boilerplate, reviewing edge cases)*
-- **Reflection:** *(e.g., what worked well, what I verified manually, and how TDD kept AI-generated changes safe)*
+- **AI Tools Used:** Gemini in Antigravity IDE (pair-programming assistant).
+- **How I Used Them:**
+  - Planned each implementation phase before writing code and kept a living architecture log in [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md).
+  - Followed strict **Red → Green → Refactor** TDD on the backend: wrote failing `pytest` integration/unit tests first, implemented the minimal Flask/SQLAlchemy code to pass, and refactored into clean layers (`routes → services → repositories`) with `PasswordService` and `event_query_builder.py`.
+  - Generated the React + TypeScript + Tailwind CSS frontend components, Zod form schemas, Vitest + MSW tests, and Vercel deployment configs (`frontend/vercel.json`, `backend/vercel.json`).
+  - Exported the full, unedited AI session transcript (with database credentials redacted) to [prompts/antigravity_session.jsonl](prompts/antigravity_session.jsonl).
+- **Reflection:** Using strict TDD as a guardrail made AI-generated code safe and verifiable—every business rule (unique event codes, `SELECT ... FOR UPDATE` concurrency control, price snapshotting, and cancellation seat restoration) was proven by real PostgreSQL tests before moving forward. Keeping functions small, typed, and linted (`ruff`, `black`, `eslint`, `tsc`) ensured every line remained readable and interview-ready.
