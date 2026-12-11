@@ -23,6 +23,27 @@ class DomainError(Exception):
             self.status_code = status_code
 
 
+class DuplicateEmailError(DomainError):
+    """Raised when registering an email that already exists."""
+
+    code = "DUPLICATE_EMAIL"
+    status_code = 409
+
+
+class InvalidCredentialsError(DomainError):
+    """Raised when email or password verification fails."""
+
+    code = "INVALID_CREDENTIALS"
+    status_code = 401
+
+
+class ForbiddenError(DomainError):
+    """Raised when a user lacks permission for an action."""
+
+    code = "FORBIDDEN"
+    status_code = 403
+
+
 def _error_response(code: str, message: str, status_code: int) -> tuple[Response, int]:
     payload = {"error": {"code": code, "message": message}}
     return jsonify(payload), status_code
